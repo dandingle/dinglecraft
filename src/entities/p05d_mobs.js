@@ -171,6 +171,7 @@ function spawnMob(mt,x,y,z){
     x,y,z,vx:0,vy:0,vz:0,onGround:false,yaw:Math.random()*6.28,
     mode:'idle',tT:Math.random()*3,dir:0,atkT:0,hurtT:0,burnAcc:0,fuse:0,hissed:false,
     mesh:G,legs,mats,hrM:hrM||null,anim:0});
+  if(!hrM)entities[entities.length-1].own=entOwn(G,mt);   /* the body's GPU memory, which removeEnt frees */
   if(mt==='alien'){
     const a=entities[entities.length-1];
     a.name=alienName();a.rel=0;a.rom=0;a.mood='c';

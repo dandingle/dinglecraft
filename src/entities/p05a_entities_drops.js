@@ -7,7 +7,18 @@ function removeEnt(e){
   e.dead=true;
   if(e.mesh){scene.remove(e.mesh);}
   if(e.hrM){hrFree(e.hrM);e.hrM=null;}
+  if(e.own){entFree(e.own);e.own=null;}
 }
+/* The GPU memory an entity's own OG body holds: its geometries, its materials and the textures made for it. Listed when the
+   body is built (entOwn), so removeEnt frees exactly that (entFree): what other systems hang on the body later, and textures
+   in ENT_SHARED (one object for every body), stay. Purgatory, Malgorath and Hyperreal bodies free their own: null for those. */
+const ENT_SHARED=new WeakSet();
+function entOwn(G,mt){const T=MOBT[mt];if(!T||T.pmob||T.mg||mt==='demon')return null;
+  const geos=new Set(),mats=new Set(),texs=new Set();
+  G.traverse(o=>{if(o.geometry)geos.add(o.geometry);
+    for(const m of [].concat(o.material||[])){if(!m)continue;mats.add(m);if(m.map&&!ENT_SHARED.has(m.map))texs.add(m.map);}});
+  return {geos,mats,texs};}
+function entFree(R){for(const g of R.geos)g.dispose();for(const m of R.mats)m.dispose();for(const t of R.texs)t.dispose();}
 function pruneEnts(){
   for(let i=entities.length-1;i>=0;i--)if(entities[i].dead)entities.splice(i,1);
 }

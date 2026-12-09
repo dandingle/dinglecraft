@@ -22,7 +22,7 @@ function spawnGhost(mt,x,y,z){
   G.scale.set(0.9,0.9,0.9);
   scene.add(G);
   entities.push({t:'ghost',mt,x,y,z,life:60,ang:Math.random()*6.28,
-    sayT:4+Math.random()*5,mats,mesh:G});
+    sayT:4+Math.random()*5,mats,mesh:G,own:entOwn(G,mt)});
   playS('whisper');
 }
 function updateGhost(e,dt){

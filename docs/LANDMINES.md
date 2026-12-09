@@ -33,6 +33,10 @@ Grep for names with `tools/grep-safe.sh`.
 - **Recipes render icons for every ingredient when the crafting screen opens.** Define an item before any recipe that
   uses it, and use the `tiles`/`toolClass` fields (not `tile`/`tool`), or the icon renderer crashes.
 - **`setBlock` above y≈76 does nothing**, and nothing happens in an unloaded chunk either.
+- **A chunk is meshed only once all eight chunks around it exist** (`updateChunks`): block data is generated one ring
+  beyond the render distance, and that ring has blocks but no mesh. A chunk you create yourself (`createChunk`,
+  `forceChunksNear`) still marks its four neighbours dirty. Code that looks for meshes at the edge of the render
+  distance, or counts loaded chunks, sees `(2RD+3)²` chunks, not `(2RD+1)²`.
 - **Keys in use:** WASD, Space, Shift, Ctrl, E, Q, R (sort, in the inventory), P (powers), F, F3, F5, T, Enter, Tab,
   1-9, `[` + X (X-ray). The Escape chain has a fixed order (debug menu, compass, win screen, cutscene skip, store,
   powers, enchanting, ...): add new panels to it, and to `modalOpen()`.

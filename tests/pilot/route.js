@@ -343,7 +343,9 @@ const ROUTE=[
         const r=pl&&(nav.reachMine(b.x,b.y,b.z,{maxS:60,r:2.3})||nav.reachMine(b.x,b.y,b.z,{maxS:90}));
         /* the coil usually lands on the next Burner and sizzles for 4 s before it pops off: wait for it */
         if(r)nav.go({near:[b.x+0.5,b.y+1,b.z+0.5],r:1.7,ry:2,ok:(x,y,z)=>V.getBlock(x,y-1,z)!==B.PG_BURNER},{maxS:8,tries:2});   /* be the nearest player when it pops */
-        for(let i=0;r&&i<220&&!have(IT.PG_COIL);i++){pilot.frame(1);if(i%20===19)nav.collect([IT.PG_COIL],8,{maxS:1.5});}
+        /* a coil that missed the magnet and came to rest (in the Burner's own pit, say, inside the Cook's cleaver arc) gets a walk long enough
+           to replan after a knockback: 1.5 s ends inside the 1.8 s between his swings */
+        for(let i=0;r&&i<220&&!have(IT.PG_COIL);i++){pilot.frame(1);if(i%20===19){const c=V.entities.find(q=>q.t==='drop'&&!q.dead&&q.st.id===IT.PG_COIL&&q.onGround&&!q.psz);nav.collect([IT.PG_COIL],8,{maxS:c?5:1.5});}}
         if(r&&!have(IT.PG_COIL)){/* the pop threw it up onto a step out of the magnet's reach (found in the browser session): stand under it, pillar up */
           const c=V.entities.find(q=>q.t==='drop'&&!q.dead&&q.st.id===IT.PG_COIL&&Math.hypot(q.x-V.P.x,q.z-V.P.z)<6&&q.y>V.P.y+1.2),blk=[B.PG_DECK,B.PG_SLEEVE,B.PG_FOAM].find(id=>have(id));
           if(c&&blk){log('coil up a step at y '+c.y.toFixed(1)+': pillar up');nav.go({near:[c.x,V.P.y,c.z],r:1.3,ry:1},{maxS:6,tries:2});

@@ -35,17 +35,36 @@ function faceVisible(id,nid){
   return true;
 }
 function newBuf(){return {p:[],n:[],u:[],c:[],ix:[],vc:0};}
+/* meshChunk's vertex arrays: growable typed arrays. push() keeps every custom mesher (beds, rails, doors, creativity, Purgatory
+   cords) working unchanged; addQuad, the cube faces that are most of a chunk, writes in place (b.fast). meshDone hands applyMesh
+   exact-length Float32Arrays. The index stays a plain array: setIndex picks its 16- or 32-bit type from it, as before. */
+class MeshArr{
+  constructor(n){this.a=new Float32Array(n);this.length=0;}
+  need(k){const L=this.length+k;if(L<=this.a.length)return;let n=this.a.length*2;while(n<L)n*=2;const a=new Float32Array(n);a.set(this.a.subarray(0,this.length));this.a=a;}
+  push(){const k=arguments.length;this.need(k);const a=this.a;let L=this.length;for(let i=0;i<k;i++)a[L++]=arguments[i];this.length=L;return L;}
+}
+function meshBuf(){return {p:new MeshArr(6144),n:new MeshArr(6144),u:new MeshArr(4096),c:new MeshArr(6144),ix:[],vc:0,fast:true};}
+function meshDone(b){return {p:b.p.a.slice(0,b.p.length),n:b.n.a.slice(0,b.n.length),u:b.u.a.slice(0,b.u.length),c:b.c.a.slice(0,b.c.length),ix:b.ix,vc:b.vc};}
 function addQuad(b,x,y,z,F,uvr,br,lower){
   const V=F.verts,N=F.n,nx=N[0],ny=N[1],nz=N[2];
   const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
   const b0=br[0],b1=br[1],b2=br[2],b3=br[3];
-  let W=V[0];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
-  W=V[1];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
-  W=V[2];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
-  W=V[3];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
-  b.n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz);
-  b.u.push(u0,v0,u1,v0,u1,v1,u0,v1);
-  b.c.push(b0,b0,b0,b1,b1,b1,b2,b2,b2,b3,b3,b3);
+  if(b.fast){
+    const P=b.p,Q=b.n,U=b.u,C=b.c;P.need(12);Q.need(12);U.need(8);C.need(12);
+    const pa=P.a,na=Q.a,ua=U.a,ca=C.a;let pl=P.length,nl=Q.length,ul=U.length,cl=C.length;
+    for(let i=0;i<4;i++){const W=V[i];pa[pl++]=x+W[0];pa[pl++]=y+W[1]-(W[1]===1?lower:0);pa[pl++]=z+W[2];na[nl++]=nx;na[nl++]=ny;na[nl++]=nz;}
+    ua[ul++]=u0;ua[ul++]=v0;ua[ul++]=u1;ua[ul++]=v0;ua[ul++]=u1;ua[ul++]=v1;ua[ul++]=u0;ua[ul++]=v1;
+    ca[cl++]=b0;ca[cl++]=b0;ca[cl++]=b0;ca[cl++]=b1;ca[cl++]=b1;ca[cl++]=b1;ca[cl++]=b2;ca[cl++]=b2;ca[cl++]=b2;ca[cl++]=b3;ca[cl++]=b3;ca[cl++]=b3;
+    P.length=pl;Q.length=nl;U.length=ul;C.length=cl;
+  }else{
+    let W=V[0];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
+    W=V[1];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
+    W=V[2];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
+    W=V[3];b.p.push(x+W[0],y+W[1]-(W[1]===1?lower:0),z+W[2]);
+    b.n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz);
+    b.u.push(u0,v0,u1,v0,u1,v1,u0,v1);
+    b.c.push(b0,b0,b0,b1,b1,b1,b2,b2,b2,b3,b3,b3);
+  }
   const s=b.vc;
   if(br[0]+br[2]<=br[1]+br[3])b.ix.push(s,s+1,s+2,s,s+2,s+3);
   else b.ix.push(s+1,s+2,s+3,s+1,s+3,s);
@@ -103,7 +122,7 @@ function mPad(ch,pad){
 }
 function meshChunk(ch){
   const bl=ch.bl,x0=ch.cx*CH,z0=ch.cz*CH;
-  const bufs={op:newBuf(),cut:newBuf(),wat:newBuf()};
+  const bufs={op:meshBuf(),cut:meshBuf(),wat:meshBuf()};
   const gb=(x,y,z)=>{
     if(y<0)return B.BEDROCK;
     if(y>=WH)return B.AIR;
@@ -152,7 +171,7 @@ function meshChunk(ch){
       }
     }
   }finally{mBusy--;}
-  return bufs;
+  return {op:meshDone(bufs.op),cut:meshDone(bufs.cut),wat:meshDone(bufs.wat)};
 }
 function disposeChunkMeshes(ch){
   if(ch.meshes)for(const m of ch.meshes){scene.remove(m);m.geometry.dispose();}
@@ -185,6 +204,11 @@ function applyMesh(ch,bufs){
   if(TP.hr)tpEmit('mesh',ch);
 }
 let RD=8;
+/* A chunk is meshed only once all eight chunks around it hold their blocks, so its faces and corner shading on the chunk edge are
+   final the first time: block data is generated one ring beyond the render distance, and that ring is never meshed until the player
+   comes closer. (Before, a chunk was meshed as soon as it existed and again as each neighbour arrived, about three times each.)
+   createChunk still marks its four neighbours dirty, so a chunk that loses a neighbour to eviction and gets it back is remeshed. */
+const MESH_RING=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function updateChunks(){
   const t0=performance.now();
   const pcx=Math.floor(P.x/CH),pcz=Math.floor(P.z/CH);
@@ -198,6 +222,7 @@ function updateChunks(){
     if(performance.now()-t0>8)break;
     let ch=chunks.get(ckey(nd[1],nd[2]));
     if(!ch)ch=createChunk(nd[1],nd[2]);
+    for(const o of MESH_RING)if(!chunks.has(ckey(nd[1]+o[0],nd[2]+o[1])))createChunk(nd[1]+o[0],nd[2]+o[1]);
     if(ch.dirty)applyMesh(ch,meshChunk(ch));
   }
   if(frameCount%180===0){

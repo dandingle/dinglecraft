@@ -1,5 +1,6 @@
 /* w_mesher.js (v6.10): the mesher builds the v6.9 mesh float for float (reference: tests/fixtures/mesher_ref_v6.9.js)
-   on loaded, fuzzed and edited chunks, and the comparison can fail. */
+   on loaded, fuzzed and edited chunks, and the comparison can fail. The mesher hands back Float32Arrays, the precision
+   three.js uploads, so each reference value is rounded to float32 (Math.fround) before it is compared; the index is exact. */
 'use strict';
 const fs=require('fs'),vm=require('vm');
 const P=require('../lib/paths.js');
@@ -20,7 +21,7 @@ function diff(a,b){
     if(x.vc!==y.vc)return k+'.vc '+x.vc+' vs '+y.vc;
     for(const f of ['p','n','u','c','ix']){
       if(x[f].length!==y[f].length)return k+'.'+f+' length '+x[f].length+' vs '+y[f].length;
-      for(let i=0;i<x[f].length;i++)if(!Object.is(x[f][i],y[f][i]))return k+'.'+f+'['+i+'] '+x[f][i]+' vs '+y[f][i];}}
+      for(let i=0;i<x[f].length;i++){const r=f==='ix'?y[f][i]:Math.fround(y[f][i]);if(!Object.is(x[f][i],r))return k+'.'+f+'['+i+'] '+x[f][i]+' vs '+r;}}}
   return null;
 }
 function compare(list,tag){
@@ -60,7 +61,7 @@ compare(near,'3 chunks after 400 edits');
 /* 4 */
 {const c=near[0],a=M.meshChunk(c),b=M.meshChunk_ref(c);
  const k=['op','cut','wat'].find(k=>a[k].c.length>0);
- a[k].c[a[k].c.length>>1]+=1e-12;
+ a[k].c[a[k].c.length>>1]+=1/1024;   /* a step float32 can hold */
  ok('4 the comparison catches one perturbed float',diff(a,b)!==null);}
 
 /* timing: reported, not asserted */

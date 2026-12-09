@@ -32,6 +32,7 @@ function snakeBrain(e,dt,T){
       const segMat=new THREE.MeshLambertMaterial({color:e.segMeshes.length%2?0x3f9a3f:0x2f8a35});
       const seg=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.34,0.42),segMat);
       e.mesh.add(seg);
+      if(e.own){e.own.geos.add(seg.geometry);e.own.mats.add(segMat);}
       e.segMeshes.push(seg);
       e.segs.push(1);
       playS('eat');

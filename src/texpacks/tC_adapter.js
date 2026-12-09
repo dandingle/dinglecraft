@@ -186,6 +186,7 @@ function hrEntDisable(){
     let G,legs,mats;
     if(e._og){({G,legs,mats}=e._og);e._og=null;}          /* the identical OG objects, transform untouched (a frozen mob never set it) */
     else{({G,legs,mats}=makeMobMesh(e.mt));if(MOBT[e.mt].boss&&e.mt!=='demon')G.scale.set(1.5,1.4,1.5);shadowify(G);   /* born in Hyperreal */
+      if(typeof entOwn==='function')e.own=entOwn(G,e.mt);
       G.position.set(e.x,e.y,e.z);G.rotation.y=e.yaw;}
     e.mesh=G;e.legs=legs;e.mats=mats;scene.add(G);}
   if(typeof plModel!=='undefined'){

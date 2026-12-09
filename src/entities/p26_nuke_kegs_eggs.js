@@ -27,6 +27,7 @@ function camoTex(){
   if(_camoTex)return _camoTex;
   _camoTex=new THREE.CanvasTexture(camoCanvas());
   _camoTex.magFilter=THREE.NearestFilter;_camoTex.minFilter=THREE.NearestFilter;
+  ENT_SHARED.add(_camoTex);   /* every keg wears it: removeEnt leaves it */
   return _camoTex;
 }
 function creepFaceCv(){     /* the keg's face: two round white eyes and a stitched grin */

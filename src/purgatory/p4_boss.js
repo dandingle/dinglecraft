@@ -47,7 +47,7 @@ var HN={inter:0,interName:null,props:{bomber:[],bigpig:[],bigfrog:[]},deco:{},ne
   swing:0,lastSpawnTry:0,wired:{},beacons:{},strike:null,seen:{},say:{},t:0,kidle:null};
 function hnTr(){HN.inter=0;HN.interName=null;HN.props={bomber:[],bigpig:[],bigfrog:[]};HN.near={};HN.sparks=[];HN.wired={};HN.kidle=null;
   for(const f of HN.fx)hnFxKill(f);HN.fx=[];
-  for(const k in HN.deco){const d=HN.deco[k];if(d&&d.g&&d.g.parent)d.g.parent.remove(d.g);}
+  for(const k in HN.deco){const d=HN.deco[k];if(d&&d.g&&d.g.parent)d.g.parent.remove(d.g);if(d&&d.g)hnDecoFree(d.g);}
   HN.deco={};HN.strike=null;HN.looks=null;HN.say={};}
 
 /* =====================================================================================================================
@@ -67,6 +67,9 @@ function hnB(par,w,h,d,m,x,y,z){const me=new THREE.Mesh(hnUnit(),m);me.scale.set
 function hnFaceMat(cv){const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;
   if(t.userData)t.userData.pown=1;else t.userData={pown:1};return new THREE.MeshLambertMaterial({map:t});}
 function hnCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(g){g.imageSmoothingEnabled=false;fn(g);}return c;}
+/* a deco is rebuilt on every visit: free its canvas-faced materials (hnFaceMat, marked pown); hnMat/hnBasic ones are shared */
+function hnDecoFree(g){g.traverse(o=>{for(const m of [].concat(o.material||[])){const t=m&&m.map;
+  if(t&&t.userData&&t.userData.pown){t.dispose();if(typeof m.dispose==='function')m.dispose();}}});}
 /* per-instance flashing material set for a headliner: mats[] gets the hurt flash; pmats[] is freed on removeEnt */
 function hnFlash(e,list){e.pdisp=1;e.pmats=(e.pmats||[]).concat(list);}
 /* googly eyes: two white cubes with black pupils that slide to lock onto (tx,ty,tz) (the universal telegraph, bible 9.1).

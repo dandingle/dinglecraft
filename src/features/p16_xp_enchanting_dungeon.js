@@ -42,13 +42,16 @@ MOBT.boss={hp:80,hw:0.55,h:2.6,spd:1.55,hostile:true,dmg:6,xp:5,boss:true,
   body:'#3d2f4f',legc:'#2a2138'};
 
 /* ----- XP orbs ----- */
+/* every orb shares one geometry and one material: removeEnt only takes an orb out of the scene, so one of each per orb
+   stayed in three.js's memory for good */
+let XP_GEO=null,XP_MAT=null;
 function spawnXP(x,y,z,amt){
   amt=Math.round(amt);
   if(amt<=0)return;
   const n=Math.min(5,Math.max(1,Math.round(amt/3)));
+  if(!XP_GEO){XP_GEO=new THREE.BoxGeometry(0.22,0.22,0.22);XP_MAT=new THREE.MeshLambertMaterial({color:0x7dff5e,emissive:0x2f8f1a});}
   for(let i=0;i<n;i++){
-    const m=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,0.22),
-      new THREE.MeshLambertMaterial({color:0x7dff5e,emissive:0x2f8f1a}));
+    const m=new THREE.Mesh(XP_GEO,XP_MAT);
     scene.add(m);
     entities.push({t:'xp',v:i===0?amt-Math.floor(amt/n)*(n-1):Math.floor(amt/n),
       x,y,z,vx:(Math.random()-0.5)*3,vy:2+Math.random()*2,vz:(Math.random()-0.5)*3,

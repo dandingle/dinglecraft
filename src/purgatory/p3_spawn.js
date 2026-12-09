@@ -177,7 +177,7 @@ function pmTick(dt){if(PMS.flF!==frameCount)pmFlightStep(dt);
   if(++PMS.structT>=30){PMS.structT=0;pmStructTick();}}
 /* scene bookkeeping: every prop P3 puts in the scene, so a reset/exit can take them all away */
 function pmResetTransient(){for(const o of PMR.sp)try{scene.remove(o);}catch(err){}PMR.sp.clear();PMR.arms.length=0;
-  if(PMS.hang){PMS.hang=null;}pmNewsAbort();pmWrapEl(false);if(PMS.wrap)PMS.wrap=null;
+  if(PMS.hang){for(const m of PMS.hang.mats)m.dispose&&m.dispose();PMS.hang=null;}pmNewsAbort();pmWrapEl(false);if(PMS.wrap)PMS.wrap=null;
   for(const s of PMS.splats)if(s.G&&s.parent)try{s.parent.remove(s.G);}catch(err){}
   Object.assign(PMS,{flight:null,prints:[],printT:0,band:[{},{},{}],henKills:{},st:new Map(),splats:[],boo:null,sayQ:[],sayT:0,
     newsT:0,newsNext:0,structT:0,tomBuf:[],dq:[],botDead:{},ownP:new Set(),yetiNext:0,tomCool:{},splatT:0,lastLD:null,lastHp:P?P.hp:20});

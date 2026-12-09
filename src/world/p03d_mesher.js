@@ -165,7 +165,7 @@ function updateChunks(){
       if(Math.max(Math.abs(ch.cx-pcx),Math.abs(ch.cz-pcz))>RD+2){
         if(AG_ACTIVE&&ticketHeld(k)){if(ch.meshes){disposeChunkMeshes(ch);}ch.dirty=true;continue;}
         disposeChunkMeshes(ch);
-        chunks.delete(k);
+        chunks.delete(k);dropEmptyEdits(k);
       }
     }
   }

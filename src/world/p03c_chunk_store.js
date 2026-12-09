@@ -26,6 +26,8 @@ function createChunk(cx,cz){
   markDirty(cx-1,cz);markDirty(cx+1,cz);markDirty(cx,cz-1);markDirty(cx,cz+1);
   return ch;
 }
+/* createChunk gives every chunk an edit map; a chunk that goes with none leaves no entry (a world visits thousands) */
+function dropEmptyEdits(k){const ed=chunkEdits.get(k);if(ed&&!ed.size)chunkEdits.delete(k);}
 function markDirty(cx,cz){
   const ch=chunks.get(ckey(cx,cz));
   if(ch)ch.dirty=true;
